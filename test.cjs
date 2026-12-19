@@ -1,0 +1,127 @@
+const { chromium } = require("playwright"),
+  assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch(
+    process.env.CHROME_BIN
+      ? {
+          executablePath: process.env.CHROME_BIN,
+          args: ["--no-sandbox", "--disable-gpu"],
+        }
+      : {},
+  );
+  try {
+    for (const width of [1360, 390, 320, 768, 960]) {
+      const c = await browser.newContext({
+          viewport: { width, height: 900 },
+          isMobile: width < 700,
+          hasTouch: width < 700,
+          acceptDownloads: true,
+        }),
+        p = await c.newPage();
+      p.setDefaultTimeout(4500);
+      const errors = [];
+      p.on("pageerror", (e) => errors.push(e.message));
+      p.on("console", (m) => {
+        if (m.type() === "error") errors.push(m.text());
+      });
+      const check = async () => {
+        assert.deepEqual(errors, []);
+        assert(
+          await p.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+          "overflow at " + width,
+        );
+      };
+      const hit = async (s) => {
+          const l = p.locator(s).first();
+          if (width < 700) await l.tap();
+          else await l.click();
+          await check();
+        },
+        act = (s) => hit('[data-act="' + s + '"]'),
+        nav = (n) => hit('nav [data-arg="' + n + '"]'),
+        save = () => hit("form button.black"),
+        val = (s) => p.innerText(s);
+      await p.goto("http://127.0.0.1:8791/");
+      await check();
+      await p.waitForFunction(
+        () => navigator.serviceWorker.controller !== null,
+      );
+      await p.evaluate(() => document.fonts.ready);
+
+      await c.setOffline(true);
+      await p.reload();
+      await check();
+      await act("group");
+      await act("task");
+      await hit('button[data-act=quick][data-arg="2"]');
+      await nav("Overview");
+      await act("new");
+      await p.fill("[name=name]", "Demo <test>");
+      await save();
+      assert.equal(await val(".num"), "0%");
+      await act("edit");
+      await p.fill("[name=owner]", "Reviewer");
+      await save();
+      await nav("Checklist");
+      await act("custom");
+      await p.fill("[name=title]", "Policy sign-off");
+      await save();
+      await p.fill("#search", "sign-off");
+      await act("task");
+      await p.selectOption("[name=status]", "3");
+      await p.selectOption("[name=level]", "4");
+      await p.fill("[name=result]", "Needs review");
+      await p.fill("[name=notes]", "HIDDEN_TEXT");
+      await save();
+      await p.selectOption("#status", "3");
+      assert.equal(await p.locator(".line").count(), 1);
+      await nav("Notes");
+      await p.fill("#memo", "SECRET_NOTE");
+      await act("notes");
+      await p.reload();
+      await nav("Notes");
+      assert.equal(await p.inputValue("#memo"), "SECRET_NOTE");
+      await nav("Report");
+      assert((await val("article")).includes("Needs review"));
+      assert(!/SECRET_NOTE|HIDDEN_TEXT/.test(await val("article")));
+      const download = async (k) => {
+        const [d] = await Promise.all([p.waitForEvent("download"), act(k)]);
+        return await d.path();
+      };
+      const text = require("node:fs").readFileSync(
+        await download("text"),
+        "utf8",
+      );
+      assert(
+        text.includes("Needs review") && !/SECRET_NOTE|HIDDEN_TEXT/.test(text),
+      );
+      await p.evaluate(() => (window.print = () => (window.printed = true)));
+      await act("print");
+      assert(await p.evaluate(() => window.printed));
+      await act("storage");
+      const backup = await download("backup");
+      await act("close");
+      await act("edit");
+      await act("delete");
+      await save();
+      await act("storage");
+      await p.setInputFiles("#restore", {
+        name: "invalid.json",
+        mimeType: "application/json",
+        buffer: Buffer.from("{}"),
+      });
+      await p.waitForSelector("#error:not(:empty)");
+      await p.setInputFiles("#restore", backup);
+      await p.getByText("Import copies").click();
+      await act("projects");
+      await act("open");
+      await check();
+      console.log(width, "passed");
+      await c.close();
+    }
+  } finally {
+    await browser.close();
+  }
+})();
