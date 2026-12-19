@@ -2335,7 +2335,7 @@ article p {
     dialog.drawer::backdrop {
       transition: none !important;
       animation: none !important;
-      scale: 1 !important;
+      scale: none !important;
     }
   }
 }
