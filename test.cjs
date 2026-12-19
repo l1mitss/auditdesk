@@ -53,6 +53,7 @@ const { chromium } = require("playwright"),
       await c.setOffline(true);
       await p.reload();
       await check();
+      await nav("Overview");
       await act("group");
       await act("task");
       await hit('button[data-act=quick][data-arg="2"]');
@@ -77,6 +78,7 @@ const { chromium } = require("playwright"),
       assert.match(await val(".guide"), /RDAP/);
       await act("close");
       await p.fill("#search", "");
+      await hit("[data-act=layout][data-arg=List]");
       await act("custom");
       await p.fill("[name=title]", "Policy sign-off");
       await save();
@@ -149,6 +151,7 @@ const { chromium } = require("playwright"),
         await p.reload();
         await nav("Checklist");
         await p.waitForSelector(".legacy");
+        await hit("[data-act=layout][data-arg=List]");
         await act("task");
         assert.equal(await p.inputValue("[name=notes]"), "Keep this note");
         assert.equal(await p.inputValue("[name=status]"), "2");

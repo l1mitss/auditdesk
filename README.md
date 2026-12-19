@@ -8,7 +8,7 @@ A security review workspace that keeps project data on the device. Built with Ja
 
 ## First review
 
-1. Open the fictional Atlas project or select **New project** for a clean checklist.
+1. Open the fictional Atlas project or go to Overview and select **New project** for a clean checklist.
 2. Choose one of 11 categories or add your own checks. Record the status, severity, review result and private notes separately.
 3. Select **Report** to export text or print to PDF. Reports omit private notes. Anything written in the result field goes into the report.
 4. Open **Local data** to back up or import projects. Import adds copies.
@@ -36,3 +36,9 @@ DM Sans and Lucide notices are in [LICENSES.txt](LICENSES.txt).
 New projects follow the original 11 categories and 33 task titles. Open a task for its review objective, expected result, evidence and remediation. Search includes the guide text. Older projects keep their original questions, results and notes. Start a new project to use the updated template.
 
 The guides are written for defensive review and work offline. Reference material includes [OWASP ASVS 5.0.0](https://asvs.owasp.org/), [OWASP API Security Top 10 2023](https://owasp.org/API-Security/editions/2023/en/0x11-t10/), [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html) and [ICANN RDAP guidance](https://www.icann.org/en/contracted-parties/registry-operators/resources/registration-data-access-protocol). This is a selected checklist, not a certification of compliance.
+
+## Task board
+
+Switch between Board and List. Drag a card between columns on desktop or open it and change Status on any screen. The Reviewed column includes passed, skipped and false-positive checks. Subtask progress stays separate from the review outcome.
+
+Open a card to edit its priority, due date and assignee, add subtasks and comments, or attach small files (512 KB each, subject to browser storage). Select Save check to keep changes. Assignments are labels on this device. No invitation is sent. Backups include attachments and comments in plain form, while reports leave them out.

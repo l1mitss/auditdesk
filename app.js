@@ -83,6 +83,15 @@ function example() {
     27: "The release includes a sample landing page.",
   };
   p.items.forEach((t, i) => {
+    t.assignee = ["Maya", "Alex", "Sam", "Jules"][i % 4];
+    t.priority = [0, 1, 3, 2, 0][i % 5];
+    t.due = new Date(Date.now() + 86400000 * ((i % 12) + 1))
+      .toISOString()
+      .slice(0, 10);
+    t.steps = taskSteps(t).map((s, k) => ({
+      ...s,
+      done: codes[i] >= 2 || (codes[i] === 1 && k === 0),
+    }));
     t.status = codes[i];
     if (t.status) t.updated = Date.now() - (((i * 11) % 27) + 1) * 3600000;
     t.result = findings[i] || "";
@@ -93,7 +102,7 @@ function example() {
 const KEY = "auditdesk.workspace.v1";
 let db,
   stored = null,
-  view = "Overview",
+  view = "Checklist",
   filter = -1,
   group = "",
   query = "",
@@ -132,6 +141,32 @@ function validate(x) {
         !t ||
         ![t.title, t.result, t.notes].every(str) ||
         !categories(p).includes(t.group) ||
+        (t.priority != null && !n(t.priority, 4)) ||
+        ![t.assignee ?? "", t.due ?? ""].every(str) ||
+        (t.steps != null &&
+          (!Array.isArray(t.steps) ||
+            !t.steps.every(
+              (s) => s && str(s.title) && typeof s.done === "boolean",
+            ))) ||
+        (t.files != null &&
+          (!Array.isArray(t.files) ||
+            !t.files.every(
+              (f) =>
+                f &&
+                str(f.name) &&
+                /\.(pdf|png|jpe?g|txt)$/i.test(f.name) &&
+                str(f.data) &&
+                /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(
+                  f.data,
+                ),
+            ))) ||
+        (t.comments != null &&
+          (!Array.isArray(t.comments) || !t.comments.every(str))) ||
+        (t.history != null &&
+          (!Array.isArray(t.history) ||
+            !t.history.every(
+              (h) => h && str(h.message) && Number.isFinite(h.at),
+            ))) ||
         !n(t.status, states.length) ||
         !n(t.level, levels.length) ||
         !Number.isFinite(t.updated) ||
@@ -373,6 +408,120 @@ function dashboard(p) {
     rows(a, 3, "", "")
   );
 }
+let layout = "Board",
+  ordering = 0,
+  dragId = null;
+const priorities = ["Normal", "High", "Urgent", "Low"],
+  lanes = ["To do", "In progress", "Findings", "Reviewed"],
+  laneIds = [0, 1, 3, 2];
+function taskSteps(t) {
+  if (t.steps) return t.steps;
+  const g =
+    guidance[base.findIndex((x) => x.title === t.title && x.group === t.group)];
+  if (!g) return [];
+  return [
+    g[0],
+    g[2].split(". ")[0],
+    "Document the result and any follow-up",
+  ].map((title) => ({ title, done: false }));
+}
+const dateLabel = (d) =>
+  d
+    ? new Date(d + "T12:00:00").toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+      })
+    : "";
+function sidebar(p) {
+  const list = p.items;
+  $("#side").innerHTML =
+    "<small>Task status</small>" +
+    states
+      .map(
+        (n, i) =>
+          `<button data-act="list" data-arg="${i}" class="${view === "Checklist" && filter === i ? "on" : ""}"><i class="dot d${i}"></i>${n}<em>${count(list, (t) => t.status === i)}</em></button>`,
+      )
+      .join("") +
+    "<small>Categories</small>" +
+    categories(p)
+      .map((n) => {
+        let a = list.filter((t) => t.group === n);
+        return `<button data-act="section" data-arg="${n}" class="${group === n ? "on" : ""}"><span>${n}</span><em>${count(a, done)}/${a.length}</em></button>`;
+      })
+      .join("");
+}
+function tile(t) {
+  const steps = taskSteps(t),
+    num = count(steps, (s) => s.done),
+    user = t.assignee || "",
+    priority = t.priority || 0;
+  return `<button draggable="true" class="tile line" data-act="task" data-arg="${t.i}">
+ <span class="tilehead"><span class="tag tag${categories(project()).indexOf(t.group) % 5}">${esc(t.group)}</span><span class="ref">#${String(t.i + 1).padStart(2, "0")}</span></span>
+ <b>${esc(t.title)}</b>${t.status === 3 ? '<strong class="severity">' + levels[t.level] + " severity</strong>" : t.status > 3 ? chip(t) : ""}
+ <span class="meta"><span class="pr pr${priority}" title="${priorities[priority]} priority" aria-label="${priorities[priority]} priority">⚑</span>
+ ${t.due ? "<span>" + dateLabel(t.due) + "</span>" : ""}
+ ${steps.length ? icon("ClipboardCheck") + num + "/" + steps.length : ""}${t.comments?.length ? icon("NotebookPen") + t.comments.length : ""}
+ ${user ? '<span class="avatar" title="' + esc(user) + '">' + esc(user.slice(0, 2).toUpperCase()) + "</span>" : ""}</span></button>`;
+}
+function board(items) {
+  return (
+    '<div class="board">' +
+    lanes
+      .map((name, i) => {
+        let a = items.filter((t) =>
+          i === 3 ? done(t) && t.status !== 3 : t.status === laneIds[i],
+        );
+        if (filter >= 0 && !a.length) return "";
+        return `<section class="lane" data-lane="${laneIds[i]}"><div class="lanehead"><i class="dot d${laneIds[i]}"></i>${name}<em>${a.length}</em><button data-act="custom" data-arg="${laneIds[i]}" aria-label="Add check to ${name}">${icon("Plus")}</button></div>${a.map(tile).join("") || '<div class="drop">No checks</div>'}</section>`;
+      })
+      .join("") +
+    "</div>"
+  );
+}
+main.ondragstart = (e) => {
+  const card = e.target.closest(".tile");
+  if (!card) return;
+  dragId = +card.dataset.arg;
+  e.dataTransfer.setData("text/plain", card.innerText.split("\n")[0]);
+};
+main.ondragover = (e) => {
+  const lane = e.target.closest(".lane");
+  if (lane && dragId !== null) {
+    e.preventDefault();
+    main.querySelectorAll(".over").forEach((x) => x.classList.remove("over"));
+    lane.classList.add("over");
+  }
+};
+main.ondragend = () => {
+  dragId = null;
+  main.querySelectorAll(".over").forEach((x) => x.classList.remove("over"));
+};
+main.ondrop = (e) => {
+  const lane = e.target.closest(".lane");
+  if (!lane || dragId === null) return;
+  e.preventDefault();
+  const i = dragId,
+    s = +lane.dataset.lane;
+  main.ondragend();
+  const t = project().items[i];
+  if (s === t.status || (s === 2 && t.status > 3)) return;
+  if (commit((_, p) => updateTask(p.items[i], { status: s }))) {
+    render();
+    toast("Moved to " + states[s]);
+  }
+};
+function updateTask(t, data) {
+  const at = Date.now(),
+    message =
+      data.status !== t.status
+        ? states[t.status] + " → " + states[data.status]
+        : "Updated task";
+  Object.assign(t, data, {
+    updated: at,
+    history: [{ at, message }, ...(t.history || [])].slice(0, 40),
+  });
+}
+
 function rows(items, status, category, term) {
   const res = items
     .map((t, i) => ({ ...t, i }))
@@ -385,6 +534,9 @@ function rows(items, status, category, term) {
           t.group,
           t.result,
           t.notes,
+          t.assignee,
+          ...(t.comments || []),
+          ...(t.steps || []).map((s) => s.title),
           ...(guidance[
             base.findIndex((x) => x.title === t.title && x.group === t.group)
           ] || []),
@@ -393,6 +545,16 @@ function rows(items, status, category, term) {
           .toLowerCase()
           .includes(term.toLowerCase()),
     );
+  if (view === "Checklist") {
+    if (ordering === 1)
+      res.sort((a, b) => (a.due || "z").localeCompare(b.due || "z"));
+    if (ordering === 2) {
+      const rank = [2, 1, 0, 3];
+      res.sort((a, b) => rank[a.priority || 0] - rank[b.priority || 0]);
+    }
+    if (ordering === 3) res.sort((a, b) => b.updated - a.updated);
+    if (layout === "Board" && res.length) return board(res);
+  }
   return (
     res
       .map(
@@ -473,6 +635,8 @@ function report(p) {
 function render() {
   const names = categories(project());
   const p = project();
+  sidebar(p);
+  document.body.classList.toggle("checking", view === "Checklist");
   $("nav").innerHTML = ["Overview", "Checklist", "Notes", "Report"]
     .map((n, i) =>
       btn(
@@ -484,8 +648,15 @@ function render() {
       ),
     )
     .join("");
+  document
+    .querySelectorAll("nav button")
+    .forEach((b) => (b.title = b.dataset.arg));
   $("#workspace").innerHTML =
-    icon("FolderOpen") + "Projects" + icon("ChevronDown");
+    icon("FolderOpen") +
+    "<span>" +
+    esc(p.name) +
+    "</span>" +
+    icon("ChevronDown");
   $("#device").innerHTML =
     icon("HardDrive") +
     "<span>" +
@@ -510,6 +681,27 @@ function render() {
           btn("new", "New project", "Plus") +
           "</div>"
         : "") +
+      '<div class="switches">' +
+      btn(
+        "layout",
+        "Board",
+        "LayoutDashboard",
+        layout === "Board" ? "chosen" : "",
+        "Board",
+      ) +
+      btn(
+        "layout",
+        "List",
+        "ListFilter",
+        layout === "List" ? "chosen" : "",
+        "List",
+      ) +
+      '<select aria-label="Order checks" id="order">' +
+      options(
+        ["Default order", "Due date", "Priority", "Last updated"],
+        ordering,
+      ) +
+      "</select></div>" +
       '<div class="filters"><label>' +
       icon("Search") +
       '<input id="search" aria-label="Search checks" placeholder="Search checks or notes" value="' +
@@ -615,50 +807,181 @@ function guide(t) {
   return `<details class="guide" open><summary>Review guide</summary><p>${goal}</p><h3>Expected result</h3><p>${expected}</p><h3>Evidence and remediation</h3><p>${fix}</p><small>${source}</small></details>`;
 }
 function editTask(i) {
-  const t = project().items[i];
+  const t = project().items[i],
+    steps = structuredClone(taskSteps(t)),
+    files = [...(t.files || [])],
+    comments = [...(t.comments || [])];
+  let reading = false;
+  dlg.classList.add("drawer");
   modal(
     t.title,
-    "<p>" +
-      t.group +
-      "</p>" +
-      guide(t) +
-      '<div class="pair"><label>Status<select name="status">' +
-      options(states, t.status) +
-      '</select></label><label>Severity<select name="level">' +
-      options(levels, t.level) +
-      "</select></label></div>" +
-      area("result", "Review result · included in report", t.result) +
-      area("notes", "Private notes", t.notes) +
-      '<div class="quick">' +
-      [2, 3, 5]
-        .map((k) =>
-          btn(
-            "quick",
-            ["", "", "Pass", "Flag finding", "", "Skip"][k],
-            "",
-            "",
-            k,
-          ),
-        )
-        .join("") +
-      "</div>",
+    `<div class="topic">${esc(t.group)}</div>
+ <div class="pair"><label>Status<select name="status">${options(states, t.status)}</select></label><label>Priority<select name="priority">${options(priorities, t.priority || 0)}</select></label></div>
+ <div class="pair"><label>Severity<select name="level">${options(levels, t.level)}</select></label><label>Due date<input type="date" name="due" value="${esc(t.due)}"></label></div>
+ ${field("assignee", "Assigned to", t.assignee)}
+ <div class="progress"></div>${guide(t)}
+ <details><summary id="fileLabel"></summary><div id="fileList"></div><input type="file" aria-label="Attach file" accept=".pdf,.png,.jpg,.jpeg,.txt" id="attach"><small>PDF, image or text up to 512 KB. Included in backups.</small></details>
+ <div class="tabs">${["Subtasks", "Comments", "Activity"].map((x, j) => btn("tab", x, "", j ? "" : "chosen", j)).join("")}</div>
+ <section id="steps"><div></div><div class="pair"><input aria-label="New subtask" placeholder="New subtask" maxlength="180">${btn("addStep", "Add")}</div></section>
+ <section id="comments" hidden><div></div><div class="pair"><input aria-label="Comment" placeholder="Add a local comment" maxlength="600">${btn("comment", "Add")}</div></section>
+ <section hidden id="activity">${(t.history || []).map((x) => "<p>" + esc(x.message) + " · " + new Date(x.at).toLocaleString() + "</p>").join("") || (t.updated ? "Last updated " + new Date(t.updated).toLocaleString() : "No changes yet")}</section>
+ ${area("result", "Review result · included in report", t.result)}${area("notes", "Private notes", t.notes)}
+ <div class="quick">${[2, 3, 5].map((k) => btn("quick", states[k] === "Passed" ? "Pass" : k === 3 ? "Flag finding" : "Skip", "", "", k)).join("")}</div>`,
     "Save check",
-    (v) =>
-      commit((_, p) =>
-        Object.assign(p.items[i], {
+    (v) => {
+      if (reading) return false;
+      append("steps");
+      append("comments");
+      return commit((_, p) =>
+        updateTask(p.items[i], {
           ...v,
           status: +v.status,
           level: +v.level,
-          updated: Date.now(),
+          priority: +v.priority,
+          steps,
+          comments,
+          files,
         }),
-      ),
+      );
+    },
   );
+  function append(id) {
+    const el = $("#" + id + " input:not([type=checkbox])"),
+      val = el.value.trim();
+    if (val)
+      id === "steps"
+        ? steps.push({ title: val, done: false })
+        : comments.push(val);
+    el.value = "";
+  }
+  function progress() {
+    const n = count(steps, (x) => x.done);
+    $(".progress").innerHTML =
+      `Subtask progress <progress value="${n}" max="${steps.length || 1}"></progress>${n}/${steps.length}`;
+  }
+  function paint() {
+    progress();
+    $("#fileLabel").textContent = "Attachments · " + files.length;
+    $("#fileList").innerHTML = files
+      .map(
+        (f, j) =>
+          '<div class="pair">' +
+          btn("getFile", f.name, "Download", "", j) +
+          btn("detach", "Remove", "", "", j) +
+          "</div>",
+      )
+      .join("");
+    $("#steps div").innerHTML = steps
+      .map(
+        (s, j) =>
+          `<div class="step"><label><input type="checkbox" data-step="${j}" ${s.done ? "checked" : ""}>${esc(s.title)}</label><button type="button" data-act="removeStep" data-arg="${j}" aria-label="Remove subtask">${icon("X")}</button></div>`,
+      )
+      .join("");
+    $("#comments div").innerHTML = comments
+      .map((x) => "<p>" + esc(x) + "</p>")
+      .join("");
+  }
+  paint();
+  const form = $("form");
+  $("#attach").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const error = $("#error"),
+      label = $("#fileLabel");
+    e.target.value = "";
+    if (file.size > 524288 || !/[.](pdf|png|jpe?g|txt)$/i.test(file.name)) {
+      label.textContent = "Choose PDF, PNG, JPG or TXT up to 512 KB";
+      return;
+    }
+    reading = true;
+    try {
+      const data = await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result.split(",").pop());
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+      if (form.isConnected) {
+        files.push({ name: file.name, data });
+        paint();
+      }
+    } catch {
+      error.textContent = "Unable to read attachment";
+    } finally {
+      reading = false;
+    }
+  };
+  form.onchange = (e) => {
+    if (e.target.dataset.step != null) {
+      steps[e.target.dataset.step].done = e.target.checked;
+      progress();
+    }
+  };
+  form.onkeydown = (e) => {
+    if (
+      e.key === "Enter" &&
+      e.target.closest("#steps,#comments") &&
+      e.target.tagName === "INPUT"
+    ) {
+      e.preventDefault();
+      append(e.target.closest("section").id);
+      paint();
+    }
+  };
+  form.onclick = (e) => {
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    const { act, arg } = b.dataset;
+    if (act === "detach") {
+      files.splice(+arg, 1);
+      paint();
+      return;
+    }
+    if (act === "getFile") {
+      const f = files[arg];
+      download(
+        f.name,
+        Uint8Array.from(atob(f.data), (c) => c.charCodeAt(0)),
+        "application/octet-stream",
+      );
+      return;
+    }
+    if (act === "tab") {
+      form
+        .querySelectorAll("section")
+        .forEach((el, j) => (el.hidden = j !== +arg));
+      form
+        .querySelectorAll(".tabs button")
+        .forEach((el) => el.classList.toggle("chosen", el === b));
+      return;
+    }
+    if (act === "removeStep") steps.splice(+arg, 1);
+    else if (act === "addStep" || act === "comment")
+      append(act === "addStep" ? "steps" : "comments");
+    else return;
+    paint();
+  };
 }
+dlg.addEventListener("close", () => {
+  if (!dlg.open) dlg.classList.remove("drawer");
+});
 function act(key, arg) {
   const names = categories(project());
   const p = project();
   if ($("#memo") && $("#memo").value !== p.notes && !storeNotes()) return;
+  if (key === "menu") {
+    document.body.classList.toggle("showMenu");
+    return;
+  }
+  document.body.classList.remove("showMenu");
   switch (key) {
+    case "collapse":
+      document.body.classList.toggle("compact");
+      break;
+    case "layout":
+      layout = arg;
+      render();
+      break;
     case "close":
       dlg.close();
       break;
@@ -666,6 +989,7 @@ function act(key, arg) {
       go(arg);
       break;
     case "list":
+    case "section":
     case "group":
       resetFilters();
       view = "Checklist";
@@ -773,7 +1097,14 @@ function act(key, arg) {
           "</select></label>",
         "Add check",
         (v) => {
-          const ok = commit((_, q) => q.items.unshift({ ...base[0], ...v }));
+          const ok = commit((_, q) =>
+            q.items.unshift({
+              ...base[0],
+              ...v,
+              status: +arg || 0,
+              updated: Date.now(),
+            }),
+          );
           if (ok) resetFilters();
           return ok;
         },
@@ -842,9 +1173,11 @@ main.addEventListener("input", (e) => {
     return;
   }
   if (!$("#rows")) return;
+  ordering = +$("#order").value;
   query = $("#search").value;
   filter = +$("#status").value;
   group = $("#category").value;
+  sidebar(project());
   $("#rows").innerHTML = rows(project().items, filter, group, query);
 });
 $("#restore").onchange = async (e) => {
@@ -876,6 +1209,9 @@ $("#restore").onchange = async (e) => {
     $("#error").textContent = "Choose a valid AuditDesk backup under 12 MB.";
   }
 };
+$(".logo").insertAdjacentHTML("beforeend", btn("collapse", "", "ArrowLeft"));
+$("[data-act=collapse]").title = "Toggle sidebar";
+$("#workspace").title = "Projects";
 load();
 render();
 if (blocked)

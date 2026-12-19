@@ -826,3 +826,662 @@ article p {
 .line span:first-child {
   min-width: 0;
 }
+@media screen {
+  body {
+    background: white;
+    --rail: 248px;
+  }
+  #shell {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    min-height: 100dvh;
+    padding: 0 28px 26px calc(var(--rail) + 28px);
+  }
+  header {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--rail);
+    padding: 18px 14px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: start;
+    gap: 14px;
+    background: #111416;
+    color: #e7e9ed;
+    z-index: 5;
+    border: 0;
+  }
+  header button,
+  header #device {
+    justify-content: start;
+    gap: 12px;
+    border: 0;
+    border-radius: 8px;
+    font-size: 14px;
+    min-height: 37px;
+    padding: 8px 10px;
+    color: #bec3ca;
+    background: transparent;
+  }
+  header button:hover,
+  header #device:hover,
+  header nav .active,
+  #side .on {
+    background: #282c30;
+    color: white;
+  }
+  .logo {
+    padding: 0 4px;
+    gap: 8px;
+    font-size: 21px;
+  }
+  .logo img {
+    border: 1px solid #35383e;
+    border-radius: 11px;
+  }
+  .logo button {
+    margin-left: auto;
+  }
+  .tools {
+    display: contents;
+  }
+  #workspace {
+    order: -1;
+    background: #222629;
+    color: white;
+    min-height: 44px;
+  }
+  .logo {
+    order: -2;
+  }
+  #workspace span,
+  #side span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #workspace svg:last-child {
+    margin-left: auto;
+  }
+  #device span {
+    display: inline;
+  }
+  header #device .icon {
+    color: #94ddbb;
+  }
+  #side {
+    flex: 1;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #414549 transparent;
+    border-block: 1px solid #292d30;
+    padding-bottom: 12px;
+  }
+  #side small {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    color: #969da6;
+    margin: 18px 10px 8px;
+  }
+  #side button {
+    width: 100%;
+    font-size: 13px;
+    gap: 8px;
+  }
+  em {
+    font-style: normal;
+    font-weight: 400;
+    color: #767d89;
+    font-size: 12px;
+  }
+  #side em {
+    margin-left: auto;
+    color: #969fa8;
+  }
+  .dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--c);
+    flex: none;
+  }
+  .d0 {
+    --c: #a6afbd;
+    background: transparent;
+    border: 1.7px solid var(--c);
+  }
+  .d1 {
+    --c: #efa922;
+  }
+  .d2 {
+    --c: #24b587;
+  }
+  .d3 {
+    --c: #f46974;
+    border-radius: 3px;
+  }
+  .d4 {
+    --c: #9790ef;
+  }
+  .d5 {
+    --c: #68aff3;
+  }
+  #menu,
+  #shade {
+    display: none;
+  }
+  @media (min-width: 921px) {
+    nav {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 3px;
+    }
+    .compact {
+      --rail: 74px;
+    }
+    .compact header {
+      padding-inline: 10px;
+    }
+    .compact header button {
+      font-size: 0;
+      gap: 0;
+      justify-content: center;
+    }
+    .compact .logo {
+      flex-direction: column;
+    }
+    .compact .logo button {
+      margin: auto;
+      rotate: 180deg;
+    }
+    .compact header span,
+    .compact #workspace svg:last-child,
+    .compact #side > * {
+      display: none;
+    }
+  }
+  .checking .heading {
+    margin: 0;
+    padding: 22px 0 14px;
+    align-items: center;
+  }
+  .checking h1 {
+    font-size: 30px;
+    letter-spacing: -1.2px;
+  }
+  .checking button.black,
+  .switches select,
+  .filters select,
+  .filters label {
+    border-radius: 8px;
+  }
+  .switches,
+  .tabs,
+  .lanehead,
+  .meta,
+  .tilehead,
+  .progress,
+  .step,
+  .step label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .switches,
+  .tabs {
+    border-bottom: 1px solid var(--edge);
+  }
+  .switches button,
+  .tabs button {
+    border: 0;
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    padding: 10px;
+    color: #676d79;
+  }
+  .switches .chosen,
+  .tabs .chosen {
+    color: #6552cf;
+    border-color: currentColor;
+    font-weight: bold;
+  }
+  .switches select {
+    margin-left: auto;
+    width: auto;
+    font-size: 13px;
+    padding: 6px;
+  }
+  .filters {
+    margin: 15px 0;
+    gap: 8px;
+  }
+  .filters select,
+  .filters input {
+    font-size: 13px;
+    padding: 9px;
+  }
+  .filters label {
+    max-width: 380px;
+  }
+  .board {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(220px, 1fr);
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    align-items: start;
+    padding-bottom: 18px;
+  }
+  .lane {
+    background: #f5f6f8;
+    min-height: 50vh;
+    border-radius: 12px;
+    padding: 0 8px 10px;
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+  .lane.over {
+    background: #edeaff;
+    box-shadow: inset 0 0 0 2px #a391fa;
+  }
+  .lanehead {
+    font-size: 14px;
+    font-weight: bold;
+    padding: 5px 4px;
+  }
+  .lanehead button,
+  .step button {
+    background: transparent;
+    border: 0;
+    margin-left: auto;
+    padding: 6px;
+    color: #656c76;
+    min-height: 32px;
+  }
+  .lanehead button:hover,
+  .step button:hover {
+    background: #e7e9ee;
+  }
+  .drop {
+    color: #757a86;
+    text-align: center;
+    padding: 20px;
+    font-size: 13px;
+  }
+  .tile.line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    border: 1px solid #e4e6ea;
+    box-shadow:
+      0 2px 3px #17223c08,
+      0 1px 1px #17223c05;
+    border-radius: 9px;
+    margin-bottom: 9px;
+    padding: 14px;
+    cursor: grab;
+    overflow-wrap: anywhere;
+  }
+  .tile:hover {
+    background: white;
+    border-color: #a69bdf;
+    box-shadow: 0 3px 7px #34249012;
+  }
+  .tile .tilehead {
+    justify-content: space-between;
+    width: 100%;
+    align-items: start;
+  }
+  .tile b {
+    letter-spacing: -0.22px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .tag {
+    padding: 3px 6px;
+    border-radius: 5px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .tag0 {
+    background: #e8efff;
+    color: #385bb2;
+  }
+  .tag1 {
+    background: #eeeafe;
+    color: #6950ab;
+  }
+  .tag2 {
+    background: #fce9e1;
+    color: #a84926;
+  }
+  .tag3 {
+    background: #daf4ef;
+    color: #116958;
+  }
+  .tag4 {
+    background: #ffebf4;
+    color: #a2406a;
+  }
+  .ref {
+    font-size: 11px;
+    color: #777e8b;
+  }
+  .tile .meta {
+    font-size: 12px;
+    color: #646c7b;
+    gap: 5px;
+    margin-top: 4px;
+    min-height: 22px;
+    flex-wrap: wrap;
+  }
+  .tile .meta svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin-left: 3px;
+  }
+  .tile .meta .pr {
+    font-size: 16px;
+    line-height: 1;
+    color: #707987;
+    margin-right: 3px;
+  }
+  .tile .meta .pr1 {
+    color: #bd7600;
+  }
+  .tile .meta .pr2 {
+    color: #df3d57;
+  }
+  .tile .meta .pr3 {
+    color: #4887d7;
+  }
+  .avatar {
+    margin-left: auto;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #dcd6fc;
+    color: #49318d;
+    width: 24px;
+    height: 24px;
+    font-weight: bold;
+    font-size: 10px;
+  }
+  .tile:nth-child(even) .avatar {
+    background: #c9eee6;
+    color: #21645e;
+  }
+  .severity {
+    font-size: 12px;
+    color: #b1334a;
+  }
+  dialog.drawer {
+    color-scheme: dark;
+    background: #17191c;
+    color: #eef1f6;
+    margin: 0 0 0 auto;
+    width: min(510px, 100vw);
+    height: 100dvh;
+    max-width: 100vw;
+    max-height: 100dvh;
+    border-radius: 16px 0 0 16px;
+    --edge: #34383d;
+    overscroll-behavior: contain;
+  }
+  .drawer form {
+    gap: 15px;
+  }
+  .drawer label,
+  .topic,
+  .progress,
+  .drawer small {
+    color: #b7bdc7;
+    font-weight: 400;
+    font-size: 13px;
+  }
+  .drawer .topic {
+    margin-top: -10px;
+  }
+  .drawer :is(input, select, textarea, button, .guide) {
+    background: #23262b;
+    color: #f8f9fb;
+    border-color: #383e47;
+    border-radius: 8px;
+    min-width: 0;
+    font-size: 14px;
+    padding: 10px;
+  }
+  .drawer button:hover {
+    background: #353a43;
+  }
+  .drawer button.black {
+    background: #a3cfff;
+    color: #152235;
+    position: static;
+    bottom: 0;
+    box-shadow: 0 0 16px #17191ccb;
+  }
+  .drawer .tabs button {
+    background: none;
+    border-radius: 0;
+    padding: 7px;
+    color: #abaeb8;
+    border-color: transparent;
+  }
+  .drawer .tabs .chosen,
+  .drawer summary {
+    color: #91c7ff;
+    border-bottom-color: currentColor;
+  }
+  .drawer .guide {
+    padding: 14px;
+  }
+  .drawer .guide p,
+  .drawer section p {
+    line-height: 1.6;
+    color: #d3d7df;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+  .drawer .guide summary {
+    font-size: 14px;
+  }
+  .drawer .step,
+  .drawer section p {
+    border-bottom: 1px solid var(--edge);
+    padding: 7px 0;
+  }
+  .drawer section .pair {
+    margin-top: 10px;
+  }
+  .drawer .step label {
+    color: white;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .drawer .step label:has(:checked) {
+    color: #9da4b1;
+    text-decoration: line-through;
+  }
+  .drawer .step input {
+    width: 17px;
+    height: 17px;
+    flex: none;
+  }
+  .drawer .step button {
+    background: none;
+    min-height: 30px;
+    padding: 5px;
+    color: #aaa;
+  }
+  .drawer progress {
+    flex: 1;
+    min-width: 0;
+    height: 8px;
+  }
+  .drawer {
+    accent-color: #8ec5ff;
+  }
+  .drawer #error {
+    color: #ff9ca7;
+  }
+  @media (max-width: 920px) {
+    #shell {
+      padding: 12px 16px 92px;
+    }
+    header {
+      position: static;
+      padding: 0;
+      width: 100%;
+      background: white;
+      color: #121419;
+      flex-direction: row;
+      align-items: center;
+      gap: 5px;
+    }
+    header .logo {
+      margin-right: auto;
+      font-size: 17px;
+    }
+    .logo button,
+    #side,
+    header #device span,
+    #workspace span,
+    #workspace svg:last-child {
+      display: none;
+    }
+    header nav button,
+    header #device,
+    header #workspace {
+      background: white;
+      color: #545965;
+      gap: 4px;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 8px;
+    }
+    header nav button {
+      font-size: 12px;
+    }
+    header nav .active {
+      background: #eeedff;
+      color: #513cb1;
+    }
+    #menu {
+      display: flex;
+      position: static;
+      right: 16px;
+      top: 65px;
+      font-size: 13px;
+      min-height: 34px;
+      border-radius: 8px;
+    }
+    .showMenu #side {
+      display: block;
+      position: fixed;
+      inset: 0 auto 0 0;
+      background: #121518;
+      z-index: 10;
+      width: min(82vw, 310px);
+      padding: 12px;
+    }
+    .showMenu #shade {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: #10142199;
+      border: 0;
+      border-radius: 0;
+      z-index: 9;
+    }
+    .context {
+      padding-right: 0;
+      min-height: 36px;
+    }
+    .checking .heading,
+    .heading {
+      padding: 8px 0 12px;
+      display: block;
+      margin: 0;
+      position: relative;
+    }
+    .checking .actions {
+      position: absolute;
+      right: 0;
+      bottom: 13px;
+      width: auto;
+    }
+    .checking .actions button {
+      font-size: 13px;
+      padding: 8px 11px;
+    }
+    .filters label {
+      max-width: none;
+    }
+    .filters input,
+    .drawer input,
+    .drawer textarea,
+    .drawer select {
+      font-size: 16px;
+    }
+    .board {
+      grid-auto-columns: minmax(min(83vw, 315px), 1fr);
+      scroll-snap-type: x mandatory;
+    }
+    .lane {
+      padding-inline: 8px;
+    }
+    .lane:only-child {
+      grid-column: 1;
+    }
+    .drawer .quick button {
+      padding: 8px;
+      font-size: 12px;
+    }
+    .switches button {
+      padding: 7px;
+    }
+    .switches select {
+      max-width: 40%;
+    }
+  }
+}
+@media print {
+  #menu,
+  #shade {
+    display: none;
+  }
+}
+#fileList button {
+  overflow-wrap: anywhere;
+}
+.drawer summary {
+  cursor: pointer;
+}
+.drawer details input {
+  margin: 8px 0;
+}
+@media (max-width: 920px) {
+  header #menu {
+    color:#414957;
+    font-size: 19px;
+    padding: 8px;
+  }
+  header #device .icon {
+    color: #35705a;
+  }
+  .checking .context {
+    margin-bottom: 8px;
+  }
+}

@@ -27,23 +27,28 @@
     <title>AuditDesk · Security reviews</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="style.css?v=3" />
+    <link rel="stylesheet" href="style.css?v=4" />
     <script defer src="icons.js"></script>
-    <script defer src="checks.js?v=3"></script>
-    <script defer src="app.js?v=3"></script>
+    <script defer src="checks.js?v=4"></script>
+    <script defer src="app.js?v=4"></script>
   </head>
   <body>
     <div id="shell">
       <header>
         <div class="logo">
-          <img alt="" src="mark.svg" width="36" height="36" />AuditDesk
+          <img alt="" src="mark.svg" width="36" height="36" /><span
+            >AuditDesk</span
+          >
         </div>
         <nav></nav>
+        <aside id="side"></aside>
         <div class="tools">
           <button data-act="storage" id="device"></button
           ><button data-act="projects" id="workspace"></button>
         </div>
+        <button data-act="menu" id="menu" aria-label="Task menu">☰</button>
       </header>
+      <button aria-label="Dismiss menu" data-act="menu" id="shade"></button>
       <main></main>
     </div>
     <dialog></dialog>

@@ -1,10 +1,10 @@
-const version = "auditdesk-v3";
+const version = "auditdesk-v4";
 const files = [
   "index.html",
-  "checks.js?v=3",
-  "app.js?v=3",
+  "checks.js?v=4",
+  "app.js?v=4",
   "icons.js",
-  "style.css?v=3",
+  "style.css?v=4",
   "mark.svg",
   "400Regular.woff",
   "700Bold.woff",
