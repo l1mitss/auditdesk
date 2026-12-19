@@ -442,7 +442,9 @@ const dateLabel = (d) =>
 function sidebar(p) {
   const list = p.items;
   $("#side").innerHTML =
-    "<small>Task status</small>" +
+    '<button class="dismiss" data-act="menu">Close menu ' +
+    icon("X") +
+    "</button><small>Task status</small>" +
     states
       .map(
         (n, i) =>
@@ -616,10 +618,42 @@ function words(s) {
   const n = s.trim().split(/\s+/).filter(Boolean).length;
   return n + (n === 1 ? " word" : " words");
 }
+function printSummary(p) {
+  const items = p.items,
+    reviewed = count(items, done);
+  const date = new Date().toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  return `<div class="paperOnly">
+ <div class="mast"><img src="mark.svg" width="26" height="26" alt="">AuditDesk <span>${p.sample ? "Sample · " : ""}Security review &nbsp; / &nbsp; ${date}</span></div>
+ <h1>${esc(p.name)}</h1>
+ <div class="byline">${p.scope ? "<b>Scope</b> " + esc(p.scope) : ""} ${p.owner ? "<b>Reviewer</b> " + esc(p.owner) : ""}</div>
+ <div class="stats">${[
+   [rate(items) + "%", "Reviewed"],
+   [count(items, (t) => t.status === 2), "Passed"],
+   [count(items, (t) => t.status === 3), "Findings"],
+   [items.length - reviewed, "Still to review"],
+ ]
+   .map(([n, l]) => `<div><b>${n}</b>${l}</div>`)
+   .join("")}</div>
+ <h3>Category coverage <span>${reviewed} of ${items.length} reviewed</span></h3>
+ <div class="coverage">${categories(p)
+   .map((g) => {
+     const a = items.filter((t) => t.group === g);
+     return `<div><span>${esc(g)}</span><i><u style="width:${rate(a)}%"></u></i><b>${count(a, done)}/${a.length}</b></div>`;
+   })
+   .join("")}</div>
+ <p class="key">Reviewed includes passed checks, findings, false positives and skipped checks.</p>
+ <h3>Findings <span>Highest severity first</span></h3>
+ ${items.some((t) => t.status === 3) ? "" : "<p>No findings recorded.</p>"}
+ </div>`;
+}
 function report(p) {
   const a = p.items,
     findings = count(a, (t) => t.status === 3);
-  return `<article><div class="summary">
+  return `<article>${printSummary(p)}<div class="summary">
  <div><h2>${esc(p.name)}</h2><p>${esc([p.scope, p.owner, new Date().toLocaleDateString()].filter(Boolean).join(" · "))}</p></div>
  <div class="totals">${[
    [count(a, done) + "/" + a.length, "Reviewed"],
@@ -638,7 +672,10 @@ function report(p) {
        (a.status === 3 ? b.level - a.level : 0),
    )
    .map(
-     (t) => `<section class="reportRow ${t.status === 3 ? "issue" : ""}">
+     (
+       t,
+       j,
+     ) => `${j === findings ? '<div class="paperOnly ledger"><h3>' + (findings ? "Remaining checks" : "Checklist results") + " <span>" + esc(p.name) + '</span></h3><div class="labels"><b>Check</b><b>Category</b><b>Status</b></div></div>' : ""}<section class="reportRow ${t.status === 3 ? "issue" : ""}">
  <div><small>${esc(t.group)}</small><b>${esc(t.title)}</b>${t.result ? "<p>" + esc(t.result) + "</p>" : ""}</div>
  <div class="outcome">${chip(t)}${t.status === 3 ? "<small>" + levels[t.level] + " severity</small>" : ""}</div>
  <button data-act="task" data-arg="${t.i}" aria-label="Open ${esc(t.title)}">${icon("ArrowUpRight")}</button></section>`,
@@ -973,18 +1010,28 @@ function editTask(i) {
     paint();
   };
 }
-dlg.addEventListener("close", () => {
-  if (!dlg.open) dlg.classList.remove("drawer");
+function menu(open) {
+  document.body.classList.toggle("showMenu", open);
+  $("#menu").setAttribute("aria-expanded", String(open));
+  if (open) $("#side button")?.focus({ preventScroll: true });
+  else $("#menu").focus({ preventScroll: true });
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.body.classList.contains("showMenu"))
+    menu(false);
+});
+matchMedia("(min-width:921px)").addEventListener("change", () => {
+  if (document.body.classList.contains("showMenu")) menu(false);
 });
 function act(key, arg) {
   const names = categories(project());
   const p = project();
   if ($("#memo") && $("#memo").value !== p.notes && !storeNotes()) return;
   if (key === "menu") {
-    document.body.classList.toggle("showMenu");
+    menu(!document.body.classList.contains("showMenu"));
     return;
   }
-  document.body.classList.remove("showMenu");
+  if (document.body.classList.contains("showMenu")) menu(false);
   switch (key) {
     case "subset":
       $("article").classList.toggle("onlyIssues", arg === "findings");
@@ -993,7 +1040,8 @@ function act(key, arg) {
         .forEach((b) => b.classList.toggle("chosen", b.dataset.arg === arg));
       break;
     case "collapse":
-      document.body.classList.toggle("compact");
+      const compact = document.body.classList.toggle("compact");
+      $("[data-act=collapse]").setAttribute("aria-expanded", String(!compact));
       break;
     case "layout":
       layout = arg;
@@ -1222,6 +1270,9 @@ $("#restore").onchange = async (e) => {
 };
 $(".logo").insertAdjacentHTML("beforeend", btn("collapse", "", "ArrowLeft"));
 $("[data-act=collapse]").title = "Toggle sidebar";
+$("#menu").setAttribute("aria-expanded", "false");
+$("#menu").setAttribute("aria-controls", "side");
+$("[data-act=collapse]").setAttribute("aria-expanded", "true");
 $("#workspace").title = "Projects";
 load();
 render();
