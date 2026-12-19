@@ -2583,3 +2583,301 @@ article p {
     text-align: right;
   }
 }
+@media screen {
+  .summary {
+    background: #f5f3ff;
+    color: #201b39;
+    border-color: #e2dcfa;
+  }
+  .summary p,
+  .totals div {
+    color: #605978;
+  }
+  .totals div {
+    border-color: #ded7f5;
+  }
+  .totals b {
+    color: #5742b2;
+  }
+  .totals div:nth-child(2) b {
+    color: #117454;
+  }
+  .totals div:last-child b {
+    color: #b22f49;
+  }
+  #theme svg {
+    flex: none;
+    color: #c5b9ff;
+  }
+  .night {
+    color-scheme: dark;
+  }
+  .night body {
+    --edge: #32333f;
+    --soft: #aeb1c3;
+    --pale: #31294f;
+    --ink: #eeeaff;
+    --accent: #bcafff;
+    background: #121318;
+    color: #eef0f7;
+  }
+  .night #shell,
+  .night header {
+    background: #121318;
+  }
+  .night header {
+    border-color: var(--edge);
+  }
+  .night
+    main
+    :is(button, input, select, textarea, .filters label, .paper, .card, .hint) {
+    background: #1d1e26;
+    color: #ececf5;
+    border-color: var(--edge);
+  }
+  .night main :is(input, textarea)::placeholder {
+    color: #9396aa;
+  }
+  .night
+    main
+    :is(.switches button, .plain, .recentItem, .column, .lanehead button) {
+    background: transparent;
+    color: #b7b9cb;
+    border-color: transparent;
+  }
+  .night main .switches .chosen {
+    color: #c4b7ff;
+    border-bottom-color: currentColor;
+  }
+  .night main .black {
+    background: #ae9bf8;
+    color: #201834;
+    border-color: transparent;
+  }
+  .night main :is(.lane, .linked, #noteStatus) {
+    background: #181920;
+  }
+  .night main .lane.over,
+  .night .context > span,
+  .night .legacy {
+    color: #d7ceff;
+    background: #31294f;
+  }
+  .night .summary {
+    background: #25213b;
+    border-color: #433968;
+    color: #f3f1ff;
+  }
+  .night .summary p,
+  .night .totals div {
+    color: #c3bddb;
+    border-color: #484160;
+  }
+  .night .totals b {
+    color: #cec2ff;
+  }
+  .night .totals div:nth-child(2) b {
+    color: #75e1bb;
+  }
+  .night .totals div:last-child b {
+    color: #ffa3ad;
+  }
+  .night
+    :is(
+      .ref,
+      .tile .meta,
+      .reportRow p,
+      em,
+      .drop,
+      .privacy,
+      .line:not(.tile) svg
+    ) {
+    color: #b2b5ca;
+  }
+  .night .tile .meta .pr {
+    color: #b7bbd3;
+  }
+  .night .tile .meta .pr1 {
+    color: #ffc66a;
+  }
+  .night .tile .meta .pr2,
+  .night .severity,
+  .night .metric:nth-child(3) svg {
+    color: #ff859b;
+  }
+  .night .tile .meta .pr3 {
+    color: #94c2ff;
+  }
+  .night .metric:nth-child(2) svg {
+    color: #6be0bd;
+  }
+  .night :is(.caption, .sheetTitle) svg {
+    color: #b1a0ff;
+  }
+  .night .tag,
+  .night .chip,
+  .night .risk span {
+    background: #303240;
+    color: #c6c9de;
+  }
+  .night .tag0,
+  .night .chip.s5 {
+    background: #203453;
+    color: #accfff;
+  }
+  .night .tag1,
+  .night .chip.s4 {
+    background: #352c54;
+    color: #cbbcff;
+  }
+  .night .tag2,
+  .night .risk span:nth-child(2) {
+    background: #473028;
+    color: #ffbf99;
+  }
+  .night .tag3,
+  .night .chip.s2 {
+    background: #193b36;
+    color: #86e5c8;
+  }
+  .night .tag4,
+  .night .chip.s3,
+  .night .risk span:first-child {
+    background: #472531;
+    color: #ffa7bb;
+  }
+  .night .chip.s1,
+  .night .risk span:nth-child(3) {
+    background: #41351f;
+    color: #ffda85;
+  }
+  .night .risk b {
+    color: inherit;
+  }
+  .night .c0,
+  .night .track {
+    background: #383b49;
+  }
+  .night .columns {
+    background: repeating-linear-gradient(
+      to bottom,
+      #32333e 0 1px,
+      transparent 1px 40px
+    );
+  }
+  .night main button:hover:not(.black) {
+    background: #292938;
+    border-color: #51516a;
+  }
+  .night main .black:hover {
+    background: #c4b5ff;
+  }
+  .night main .reportRow button {
+    background: transparent;
+    color: #beb4eb;
+  }
+  @media (min-width: 921px) {
+    .night header {
+      border-right: 1px solid var(--edge);
+      background: #15161d;
+    }
+  }
+  @media (max-width: 920px) {
+    #theme span {
+      display: none;
+    }
+    header #theme {
+      min-width: 35px;
+      min-height: 42px;
+      padding: 8px;
+    }
+    header #theme svg {
+      color: #634bc2;
+    }
+    header #theme:hover {
+      background: var(--pale);
+    }
+    .night header nav,
+    .night header #workspace,
+    .night header #device {
+      background: #191a22;
+      color: #b9bbcf;
+      border-color: var(--edge);
+    }
+    .night header nav button {
+      background: transparent;
+      color: #b9bbcf;
+    }
+    .night header nav .active {
+      background: #332d50;
+      color: #ddd5ff;
+    }
+    .night header #theme svg,
+    .night header #menu,
+    .night header #device svg {
+      color: #c6bbff;
+    }
+  }
+  @media (max-width: 370px) {
+    header {
+      gap: 1px;
+    }
+    header .logo {
+      gap: 4px;
+      padding: 0;
+    }
+    header #theme,
+    header #device,
+    header #workspace,
+    header #menu {
+      min-width: 34px;
+      padding: 6px;
+    }
+  }
+}
+@media screen {
+  .night header .logo {
+    color: #eeedf8;
+  }
+  .night main button.black {
+    background: #b3a2ff;
+    color: #1c1733;
+  }
+  .night main button.column {
+    background: transparent;
+  }
+  .night .column i {
+    border-color: #1d1e26;
+  }
+  .night main .switches button.chosen {
+    color: #c4b7ff;
+    border-bottom-color: currentColor;
+  }
+  .night main .recentItem {
+    color: #ccc9da;
+  }
+  .night main button.plain {
+    background: transparent;
+    color: #c6bddf;
+  }
+  .night main .tile .tag {
+    color: #dcd2ff;
+    background: #393257;
+  }
+  .night main .tile .tag0 {
+    color: #accfff;
+    background: #203453;
+  }
+  .night main .tile .tag2 {
+    color: #ffbf99;
+    background: #473028;
+  }
+  .night main .tile .tag3 {
+    color: #86e5c8;
+    background: #193b36;
+  }
+  .night main .tile .tag4 {
+    color: #ffa7bb;
+    background: #472531;
+  }
+}

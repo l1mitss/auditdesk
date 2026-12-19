@@ -51,6 +51,19 @@ const { chromium } = require("playwright"),
       await p.evaluate(() => document.fonts.ready);
 
       await c.setOffline(true);
+      await act("theme");
+      for (const page of ["Overview", "Report", "Notes", "Checklist"]) {
+        await nav(page);
+        await p.reload();
+        await p.waitForSelector("nav .active");
+        assert.equal(
+          await p.locator("nav .active").getAttribute("data-arg"),
+          page,
+        );
+        assert(await p.locator("html.night").count());
+        await check();
+      }
+      await act("theme");
       await p.reload();
       await check();
       await nav("Overview");

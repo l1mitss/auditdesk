@@ -4,7 +4,9 @@ A security review workspace that keeps project data on the device. Built with Ja
 
 **[Open AuditDesk](https://l1mitss.github.io/auditdesk/index.html)** · [Mobile preview](mobile.jpg) · [Overview](overview.jpg) · [Mobile report](report-mobile.jpg)
 
-[![AuditDesk dashboard showing fictional review data](preview.jpg)](https://l1mitss.github.io/auditdesk/index.html)
+[![AuditDesk overview in light and dark mode](preview.jpg)](https://l1mitss.github.io/auditdesk/index.html)
+
+Use the moon or sun in the sidebar or phone header to switch themes. The theme stays on this device. Refreshing keeps the active page and board or list view.
 
 ## First review
 
