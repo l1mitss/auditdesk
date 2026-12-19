@@ -25,74 +25,20 @@ const btn = (act, label, sym = "", cls = "", arg = "") =>
   (sym ? icon(sym) : "") +
   esc(label) +
   "</button>";
-const groups = [
-  [
-    "Inventory",
-    "Asset ownership documented",
-    "Data boundaries recorded",
-    "Third-party services listed",
-  ],
-  [
-    "Identity",
-    "MFA coverage reviewed",
-    "Account recovery documented",
-    "Password policy approved",
-  ],
-  [
-    "Database",
-    "Parameterized queries reviewed",
-    "Database roles documented",
-    "Backup policy confirmed",
-  ],
-  [
-    "Rendering",
-    "Output encoding reviewed",
-    "Content policy recorded",
-    "Template defaults checked",
-  ],
-  [
-    "Processes",
-    "Job permissions reviewed",
-    "Service identities listed",
-    "Runtime isolation documented",
-  ],
-  [
-    "Uploads",
-    "Storage separation verified",
-    "File retention documented",
-    "Upload limits defined",
-  ],
-  [
-    "Permissions",
-    "Role matrix approved",
-    "Access reviews current",
-    "Revocation process documented",
-  ],
-  [
-    "Sessions",
-    "Idle timeout documented",
-    "Sign-out behavior reviewed",
-    "Cookie settings reviewed",
-  ],
-  [
-    "Configuration",
-    "Patch baseline recorded",
-    "Production defaults reviewed",
-    "Error handling reviewed",
-  ],
-  [
-    "Privacy",
-    "Log redaction reviewed",
-    "Retention periods agreed",
-    "Data access documented",
-  ],
-  [
-    "API",
-    "Service ownership documented",
-    "Rate limits documented",
-    "API versions inventoried",
-  ],
+const legacy = [
+  "Inventory",
+  "Identity",
+  "Database",
+  "Rendering",
+  "Processes",
+  "Uploads",
+  "Permissions",
+  "Sessions",
+  "Configuration",
+  "Privacy",
+  "API",
 ];
+const categories = (p) => (legacy.includes(p.items[0].group) ? legacy : names);
 const names = groups.map((g) => g[0]),
   states = [
     "Pending",
@@ -131,10 +77,10 @@ function example() {
     2, 2, 3, 1, 0, 2, 0, 0,
   ];
   const findings = {
-    4: "Recovery documentation is missing a reviewer.",
-    11: "Template defaults need an owner.",
-    19: "Access review is overdue.",
-    27: "Redaction policy needs sign-off.",
+    4: "The runtime is past its support date.",
+    11: "Recovery delays have no documented limit.",
+    19: "The preview component still uses raw HTML for plain text.",
+    27: "The release includes a sample landing page.",
   };
   p.items.forEach((t, i) => {
     t.status = codes[i];
@@ -178,14 +124,14 @@ function validate(x) {
       ![p.name, p.owner, p.scope, p.notes].every(str) ||
       !p.name.trim() ||
       !Array.isArray(p.items) ||
-      !p.items.length
+      !p.items[0]
     )
       throw Error();
     for (const t of p.items)
       if (
         !t ||
         ![t.title, t.result, t.notes].every(str) ||
-        !names.includes(t.group) ||
+        !categories(p).includes(t.group) ||
         !n(t.status, states.length) ||
         !n(t.level, levels.length) ||
         !Number.isFinite(t.updated) ||
@@ -247,14 +193,18 @@ const label = (title, val) =>
   val +
   "</strong>";
 function radar(p) {
-  const axes = [
-      "Inventory",
-      "Identity",
-      "Data",
-      "Runtime",
-      "Access",
-      "Privacy",
-    ],
+  const names = categories(p);
+  const axes =
+      names !== legacy
+        ? [
+            "Inventory",
+            "Identity",
+            "SQL / XSS",
+            "Runtime",
+            "Access",
+            "Data / API",
+          ]
+        : ["Inventory", "Identity", "Data", "Runtime", "Access", "Privacy"],
     sets = [[0], [1, 7], [2, 3], [4, 5, 8], [6], [9, 10]];
   const points = (i, r) => [
     160 + Math.sin((i * Math.PI) / 3) * r,
@@ -314,6 +264,7 @@ function radar(p) {
   );
 }
 function dashboard(p) {
+  const names = categories(p);
   const a = p.items,
     d = count(a, done),
     f = a.filter((t) => t.status === 3),
@@ -346,7 +297,21 @@ function dashboard(p) {
           )
           .join("") +
         "</span><small>" +
-        g.slice(0, 3) +
+        (names === legacy
+          ? g.slice(0, 3)
+          : [
+              "IG",
+              "Auth",
+              "SQL",
+              "XSS",
+              "Cmd",
+              "File",
+              "ACL",
+              "Ses",
+              "Cfg",
+              "Data",
+              "API",
+            ][i]) +
         "</small></button>"
       );
     })
@@ -415,7 +380,15 @@ function rows(items, status, category, term) {
       (t) =>
         (status < 0 || status === t.status) &&
         (!category || category === t.group) &&
-        [t.title, t.group, t.result, t.notes]
+        [
+          t.title,
+          t.group,
+          t.result,
+          t.notes,
+          ...(guidance[
+            base.findIndex((x) => x.title === t.title && x.group === t.group)
+          ] || []),
+        ]
           .join(" ")
           .toLowerCase()
           .includes(term.toLowerCase()),
@@ -498,6 +471,7 @@ function report(p) {
   );
 }
 function render() {
+  const names = categories(project());
   const p = project();
   $("nav").innerHTML = ["Overview", "Checklist", "Notes", "Report"]
     .map((n, i) =>
@@ -531,20 +505,21 @@ function render() {
   if (view === "Overview") content = dashboard(p);
   if (view === "Checklist")
     content =
+      (names === legacy
+        ? '<div class="legacy">This project uses the previous checklist. Keep its results and start the updated 33 checks in a separate project.' +
+          btn("new", "New project", "Plus") +
+          "</div>"
+        : "") +
       '<div class="filters"><label>' +
       icon("Search") +
       '<input id="search" aria-label="Search checks" placeholder="Search checks or notes" value="' +
       esc(query) +
       '"></label><select aria-label="Category" id="category"><option value="">All categories</option>' +
       names
-        .map(
-          (n) =>
-            "<option " +
-            (group === n ? "selected" : "") +
-            ">" +
-            n +
-            "</option>",
-        )
+        .map((n) => {
+          const items = p.items.filter((t) => t.group === n);
+          return `<option value="${n}" ${group === n ? "selected" : ""}>${n} · ${count(items, done)}/${items.length}</option>`;
+        })
         .join("") +
       '</select><select id="status" aria-label="Status"><option value="-1">All statuses</option>' +
       options(states, filter) +
@@ -633,13 +608,21 @@ function storeNotes() {
     : "Not saved. Copy these notes before leaving.";
   return saved;
 }
+function guide(t) {
+  const i = base.findIndex((x) => x.group === t.group && x.title === t.title);
+  if (i < 0) return "";
+  const [goal, expected, fix, source = "OWASP ASVS 5.0.0"] = guidance[i];
+  return `<details class="guide" open><summary>Review guide</summary><p>${goal}</p><h3>Expected result</h3><p>${expected}</p><h3>Evidence and remediation</h3><p>${fix}</p><small>${source}</small></details>`;
+}
 function editTask(i) {
   const t = project().items[i];
   modal(
     t.title,
     "<p>" +
       t.group +
-      '</p><div class="pair"><label>Status<select name="status">' +
+      "</p>" +
+      guide(t) +
+      '<div class="pair"><label>Status<select name="status">' +
       options(states, t.status) +
       '</select></label><label>Severity<select name="level">' +
       options(levels, t.level) +
@@ -672,6 +655,7 @@ function editTask(i) {
   );
 }
 function act(key, arg) {
+  const names = categories(project());
   const p = project();
   if ($("#memo") && $("#memo").value !== p.notes && !storeNotes()) return;
   switch (key) {

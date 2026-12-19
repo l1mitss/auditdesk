@@ -30,3 +30,9 @@ From the repository directory, run `python3 -m http.server 8791 --bind 127.0.0.1
 With the local server running, install the test dependency using `npm install --no-save playwright`, run `npx playwright install chromium` and then `node test.cjs`. Tests use isolated browser contexts at five widths and disable networking after installation. They exercise project editing, finding updates, search, local persistence, backup import and report redaction.
 
 DM Sans and Lucide notices are in [LICENSES.txt](LICENSES.txt).
+
+## Checklist edition
+
+New projects follow the original 11 categories and 33 task titles. Open a task for its review objective, expected result, evidence and remediation. Search includes the guide text. Older projects keep their original questions, results and notes. Start a new project to use the updated template.
+
+The guides are written for defensive review and work offline. Reference material includes [OWASP ASVS 5.0.0](https://asvs.owasp.org/), [OWASP API Security Top 10 2023](https://owasp.org/API-Security/editions/2023/en/0x11-t10/), [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html) and [ICANN RDAP guidance](https://www.icann.org/en/contracted-parties/registry-operators/resources/registration-data-access-protocol). This is a selected checklist, not a certification of compliance.

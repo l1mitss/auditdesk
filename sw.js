@@ -1,9 +1,10 @@
-const version = "auditdesk-v2";
+const version = "auditdesk-v3";
 const files = [
   "index.html",
-  "app.js",
+  "checks.js?v=3",
+  "app.js?v=3",
   "icons.js",
-  "style.css",
+  "style.css?v=3",
   "mark.svg",
   "400Regular.woff",
   "700Bold.woff",
@@ -15,7 +16,9 @@ self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
       .open(version)
-      .then((c) => c.addAll(files.map(file => new Request(file, { cache: "reload" }))))
+      .then((c) =>
+        c.addAll(files.map((file) => new Request(file, { cache: "reload" }))),
+      )
       .then(() => self.skipWaiting()),
   ),
 );
@@ -37,8 +40,10 @@ self.addEventListener("fetch", (e) => {
       .open(version)
       .then(
         async (c) =>
-          (await c.match(e.request.mode === "navigate" ? "index.html" : e.request, { ignoreSearch: true })) ||
-          fetch(e.request),
+          (await c.match(
+            e.request.mode === "navigate" ? "index.html" : e.request,
+            { ignoreSearch: true },
+          )) || fetch(e.request),
       ),
   );
 });

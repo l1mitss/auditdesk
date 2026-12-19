@@ -65,6 +65,18 @@ const { chromium } = require("playwright"),
       await p.fill("[name=owner]", "Reviewer");
       await save();
       await nav("Checklist");
+      assert.equal(await p.locator(".line").count(), 33);
+      assert.deepEqual(
+        (await p.locator("#category option").allTextContents())
+          .slice(1)
+          .map((x) => Number(x.split("/").pop())),
+        [8, 6, 3, 3, 1, 1, 2, 3, 2, 2, 2],
+      );
+      await p.fill("#search", "RDAP");
+      await act("task");
+      assert.match(await val(".guide"), /RDAP/);
+      await act("close");
+      await p.fill("#search", "");
       await act("custom");
       await p.fill("[name=title]", "Policy sign-off");
       await save();
@@ -118,6 +130,47 @@ const { chromium } = require("playwright"),
       await act("projects");
       await act("open");
       await check();
+      if (width === 390) {
+        await p.evaluate(() => {
+          const key = "auditdesk.workspace.v1",
+            data = JSON.parse(localStorage.getItem(key));
+          const item = data.projects[data.active].items[0];
+          data.projects[data.active].items = [
+            {
+              ...item,
+              title: "Asset ownership documented",
+              group: "Inventory",
+              status: 2,
+              notes: "Keep this note",
+            },
+          ];
+          localStorage.setItem(key, JSON.stringify(data));
+        });
+        await p.reload();
+        await nav("Checklist");
+        await p.waitForSelector(".legacy");
+        await act("task");
+        assert.equal(await p.inputValue("[name=notes]"), "Keep this note");
+        assert.equal(await p.inputValue("[name=status]"), "2");
+        await act("close");
+        await hit(".legacy button");
+        await p.fill("[name=name]", "Current");
+        await save();
+        await nav("Checklist");
+        assert.equal(await p.locator(".line").count(), 33);
+        for (let i = 0; i < 33; i++) {
+          await hit('.line[data-arg="' + i + '"]');
+          assert((await val(".guide")).length > 120);
+          assert(
+            await p.evaluate(
+              () =>
+                document.querySelector("dialog").scrollWidth <=
+                document.querySelector("dialog").clientWidth,
+            ),
+          );
+          await act("close");
+        }
+      }
       console.log(width, "passed");
       await c.close();
     }

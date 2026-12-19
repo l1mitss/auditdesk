@@ -789,3 +789,40 @@ article p {
     padding: 0;
   }
 }
+.guide,
+.legacy {
+  background: #f1f5ff;
+  padding: 15px;
+  border-radius: 14px;
+  line-height: 1.48;
+  font-size: 14px;
+}
+.guide summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #214ac2;
+}
+.guide h3,
+.guide small {
+  display: block;
+  margin: 12px 0 3px;
+  font-size: 13px;
+}
+.guide p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.legacy {
+  margin-bottom: 16px;
+}
+.legacy button {
+  margin: 8px 0 0;
+  display: flex;
+}
+.filters select {
+  min-width: 0;
+  max-width: 100%;
+}
+.line span:first-child {
+  min-width: 0;
+}
