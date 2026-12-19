@@ -2,9 +2,9 @@
 
 A security review workspace that keeps project data on the device. Built with JavaScript, CSS, SVG and a service worker. No account, backend or analytics.
 
-**[Open AuditDesk](https://l1mitss.github.io/auditdesk/)** · [Mobile preview](mobile.jpg)
+**[Open AuditDesk](https://l1mitss.github.io/auditdesk/index.html)** · [Mobile preview](mobile.jpg)
 
-[![AuditDesk dashboard showing fictional review data](preview.jpg)](https://l1mitss.github.io/auditdesk/)
+[![AuditDesk dashboard showing fictional review data](preview.jpg)](https://l1mitss.github.io/auditdesk/index.html)
 
 ## First review
 
