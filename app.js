@@ -223,6 +223,13 @@ const chip = (t) =>
   '<span class="chip s' + t.status + '">' + states[t.status] + "</span>";
 const label = (title, val) =>
   '<span class="caption">' +
+  icon(
+    title === "Review progress"
+      ? "ChartNoAxesCombined"
+      : title === "Passed checks"
+        ? "CircleCheck"
+        : "CircleAlert",
+  ) +
   title +
   '</span><strong class="num">' +
   val +
@@ -280,7 +287,7 @@ function radar(p) {
       .join("") +
     '<polygon points="' +
     edge.map((p) => p.join(",")).join(" ") +
-    '" fill="#4875ff" fill-opacity=".67" stroke="#88aeff" stroke-width="2"/>' +
+    '" fill="#8165d9" fill-opacity=".67" stroke="#baaaff" stroke-width="2"/>' +
     edge
       .map(
         ([x, y], i) =>
@@ -396,7 +403,7 @@ function dashboard(p) {
     '<section class="card dark"><h2>Review coverage</h2>' +
     radar(p) +
     '</section><section class="card bars"><h2>Checks by category</h2><div class="legend">' +
-    ["Pending", "In progress", "Reviewed", "Finding"]
+    ["Pending", "In progress", "Closed", "Finding"]
       .map((v, i) => '<span><i class="c' + i + '"></i>' + v + "</span>")
       .join("") +
     '</div><div class="columns">' +
@@ -592,45 +599,51 @@ const options = (a, val) =>
         "</option>",
     )
     .join("");
+function notesPage(p) {
+  const notes = p.items
+    .map((t, i) => ({ ...t, i }))
+    .filter((t) => t.notes.trim())
+    .sort((a, b) => b.updated - a.updated);
+  return `<div class="notebook">
+ <section class="paper"><div class="sheetTitle">${icon("NotebookPen")}<label for="memo">Project notes</label><small id="words">${words(p.notes)}</small></div>
+ <textarea id="memo" placeholder="Write down decisions, open questions and next steps…">${esc(p.notes)}</textarea>
+ <p id="noteStatus" role="status">${blocked ? "Device storage unavailable" : "Saves automatically on this device"}</p></section>
+ <aside class="linked"><div class="sheetTitle">${icon("ClipboardCheck")}<h2>Task notes</h2><em>${notes.length}</em></div>
+ ${notes.map((t) => `<button data-act="task" data-arg="${t.i}"><span class="tag tag${categories(p).indexOf(t.group) % 5}">${t.group}</span><b>${esc(t.title)}</b><p>${esc(t.notes)}</p></button>`).join("") || `<div class="hint">Add a private note to any check and it will appear here.${btn("go", "Open checklist", "ArrowRight", "plain", "Checklist")}</div>`}
+ <div class="privacy">${icon("ShieldCheck")}<p>Private notes stay out of reports. Device backups include them.</p></div></aside></div>`;
+}
+function words(s) {
+  const n = s.trim().split(/\s+/).filter(Boolean).length;
+  return n + (n === 1 ? " word" : " words");
+}
 function report(p) {
-  const a = p.items;
-  return (
-    "<article><h2>" +
-    esc(p.name) +
-    "</h2><p>" +
-    esc(
-      [p.scope, p.owner, new Date().toLocaleDateString()]
-        .filter(Boolean)
-        .join(" · "),
-    ) +
-    "</p><strong>" +
-    count(a, done) +
-    " / " +
-    a.length +
-    " reviewed · " +
-    count(a, (t) => t.status === 3) +
-    " findings</strong>" +
-    [...a]
-      .sort(
-        (a, b) =>
-          Number(b.status === 3) - Number(a.status === 3) || b.level - a.level,
-      )
-      .map(
-        (t) =>
-          "<section><b>" +
-          esc(t.title) +
-          "</b><small>" +
-          t.group +
-          " · " +
-          states[t.status] +
-          (t.status === 3 ? " · " + levels[t.level] : "") +
-          "</small><p>" +
-          esc(t.result) +
-          "</p></section>",
-      )
-      .join("") +
-    "</article>"
-  );
+  const a = p.items,
+    findings = count(a, (t) => t.status === 3);
+  return `<article><div class="summary">
+ <div><h2>${esc(p.name)}</h2><p>${esc([p.scope, p.owner, new Date().toLocaleDateString()].filter(Boolean).join(" · "))}</p></div>
+ <div class="totals">${[
+   [count(a, done) + "/" + a.length, "Reviewed"],
+   [count(a, (t) => t.status === 2), "Passed"],
+   [findings, "Findings"],
+ ]
+   .map(([n, title]) => `<div><b>${n}</b>${title}</div>`)
+   .join("")}</div></div>
+ <div class="switches">${btn("subset", "All checks", "ClipboardCheck", "chosen", "all")}${btn("subset", "Findings", "CircleAlert", "", "findings")}<small>Exports include all checks</small></div>
+ ${!findings ? '<p class="noIssues">No findings recorded.</p>' : ""}
+ ${a
+   .map((t, i) => ({ ...t, i }))
+   .sort(
+     (a, b) =>
+       Number(b.status === 3) - Number(a.status === 3) ||
+       (a.status === 3 ? b.level - a.level : 0),
+   )
+   .map(
+     (t) => `<section class="reportRow ${t.status === 3 ? "issue" : ""}">
+ <div><small>${esc(t.group)}</small><b>${esc(t.title)}</b>${t.result ? "<p>" + esc(t.result) + "</p>" : ""}</div>
+ <div class="outcome">${chip(t)}${t.status === 3 ? "<small>" + levels[t.level] + " severity</small>" : ""}</div>
+ <button data-act="task" data-arg="${t.i}" aria-label="Open ${esc(t.title)}">${icon("ArrowUpRight")}</button></section>`,
+   )
+   .join("")}</article>`;
 }
 function render() {
   const names = categories(project());
@@ -651,6 +664,7 @@ function render() {
   document
     .querySelectorAll("nav button")
     .forEach((b) => (b.title = b.dataset.arg));
+  $("#workspace").setAttribute("aria-label", "Projects · " + p.name);
   $("#workspace").innerHTML =
     icon("FolderOpen") +
     "<span>" +
@@ -718,11 +732,7 @@ function render() {
       '</select></div><div id="rows">' +
       rows(p.items, filter, group, query) +
       "</div>";
-  if (view === "Notes")
-    content =
-      '<label>Private project notes<textarea id="memo" rows="14" placeholder="Keep review notes here. They are excluded from reports.">' +
-      esc(p.notes) +
-      '</textarea></label><p id="noteStatus">Saved locally as you type. Notes are included in your backup.</p>';
+  if (view === "Notes") content = notesPage(p);
   if (view === "Report") content = report(p);
   main.innerHTML =
     '<div class="heading"><div><div class="context">' +
@@ -732,7 +742,7 @@ function render() {
     btn("edit", "Edit", "Pencil", "plain") +
     "</div><h1>" +
     {
-      Overview: "Security overview",
+      Overview: "Overview",
       Checklist: "Checklist",
       Notes: "Notes",
       Report: "Review report",
@@ -744,6 +754,8 @@ function render() {
 }
 
 function modal(title, body, action, save) {
+  dlg.classList.add("drawer");
+  dlg.classList.toggle("confirm", title === "Delete project?");
   dlg.innerHTML =
     '<form><div class="subhead"><h2>' +
     esc(title) +
@@ -812,7 +824,6 @@ function editTask(i) {
     files = [...(t.files || [])],
     comments = [...(t.comments || [])];
   let reading = false;
-  dlg.classList.add("drawer");
   modal(
     t.title,
     `<div class="topic">${esc(t.group)}</div>
@@ -975,6 +986,12 @@ function act(key, arg) {
   }
   document.body.classList.remove("showMenu");
   switch (key) {
+    case "subset":
+      $("article").classList.toggle("onlyIssues", arg === "findings");
+      document
+        .querySelectorAll("[data-act=subset]")
+        .forEach((b) => b.classList.toggle("chosen", b.dataset.arg === arg));
+      break;
     case "collapse":
       document.body.classList.toggle("compact");
       break;
@@ -1009,14 +1026,9 @@ function act(key, arg) {
       modal(
         "Projects",
         db.projects
-          .map((q, i) =>
-            btn(
-              "open",
-              q.name + " · " + rate(q.items) + "%",
-              i === db.active ? "Check" : "FolderOpen",
-              "project",
-              i,
-            ),
+          .map(
+            (q, i) =>
+              `<button type="button" data-act="open" class="project ${i === db.active ? "activeProject" : ""}" data-arg="${i}">${icon(i === db.active ? "Check" : "FolderOpen")}<span>${esc(q.name)}<small>${q.sample ? "Sample · " : ""}${count(q.items, done)} of ${q.items.length} reviewed</small></span><strong>${rate(q.items)}%</strong></button>`,
           )
           .join("") +
           btn("new", "New project", "Plus", "black") +
@@ -1142,11 +1154,9 @@ function act(key, arg) {
     case "storage":
       modal(
         "Local data",
-        "<p>" +
-          (offline
-            ? "Offline access ready."
-            : "Offline files are not ready yet. Stay online for the first load.") +
-          " Install from your browser menu or choose Add to Home Screen.</p><p>Projects live in this browser on this device. Clearing site data removes them. No account, sync or automatic backup.</p><p>JSON backups include private notes in plain text. Keep them somewhere safe. Import adds copies without overwriting existing projects.</p>" +
+        `<div class="storageBox"><h3>${icon("HardDrive")}${db.projects.length} project${db.projects.length === 1 ? "" : "s"} on this device</h3><p>${db.projects.reduce((sum, q) => sum + q.items.length, 0)} checks across all projects. Clearing this browser’s site data removes your work.</p></div>
+ <div class="storageBox"><h3>${icon("ShieldCheck")}${offline ? "Offline access ready" : "Offline files pending"}</h3><p>${offline ? "Use your browser’s Add to Home Screen option for quick access." : "Stay connected until the app finishes its first load."}</p></div>
+ <h2>Backups</h2><p>Backups include notes, comments and files without encryption. Keep the JSON file private. Importing creates separate copies.</p>` +
           btn("backup", "Download backup", "Download", "black") +
           btn("import", "Import backup", "Upload"),
       );
@@ -1169,6 +1179,7 @@ document.addEventListener("click", (e) => {
 });
 main.addEventListener("input", (e) => {
   if (e.target.id === "memo") {
+    $("#words").textContent = words(e.target.value);
     storeNotes();
     return;
   }

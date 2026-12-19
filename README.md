@@ -2,7 +2,7 @@
 
 A security review workspace that keeps project data on the device. Built with JavaScript, CSS, SVG and a service worker. No account, backend or analytics.
 
-**[Open AuditDesk](https://l1mitss.github.io/auditdesk/index.html)** · [Mobile preview](mobile.jpg)
+**[Open AuditDesk](https://l1mitss.github.io/auditdesk/index.html)** · [Mobile preview](mobile.jpg) · [Overview](overview.jpg) · [Mobile report](report-mobile.jpg)
 
 [![AuditDesk dashboard showing fictional review data](preview.jpg)](https://l1mitss.github.io/auditdesk/index.html)
 
@@ -42,3 +42,7 @@ The guides are written for defensive review and work offline. Reference material
 Switch between Board and List. Drag a card between columns on desktop or open it and change Status on any screen. The Reviewed column includes passed, skipped and false-positive checks. Subtask progress stays separate from the review outcome.
 
 Open a card to edit its priority, due date and assignee, add subtasks and comments, or attach small files (512 KB each, subject to browser storage). Select Save check to keep changes. Assignments are labels on this device. No invitation is sent. Backups include attachments and comments in plain form, while reports leave them out.
+
+## Notes and reports
+
+Notes brings together the project notebook and private notes from individual checks. Select a task note to edit its check. The report groups findings first and lets you focus on them. Both the text export and print view include every check, regardless of the selected tab. Only the review result is included from the task’s free-text fields.

@@ -93,6 +93,11 @@ const { chromium } = require("playwright"),
       assert.equal(await p.locator(".line").count(), 1);
       await nav("Notes");
       await p.fill("#memo", "SECRET_NOTE");
+      assert.equal(await val("#words"), "1 word");
+      assert((await val(".linked")).includes("HIDDEN_TEXT"));
+      await hit(".linked [data-act=task]");
+      assert.equal(await p.inputValue("[name=notes]"), "HIDDEN_TEXT");
+      await act("close");
       await act("notes");
       await p.reload();
       await nav("Notes");
@@ -100,6 +105,14 @@ const { chromium } = require("playwright"),
       await nav("Report");
       assert((await val("article")).includes("Needs review"));
       assert(!/SECRET_NOTE|HIDDEN_TEXT/.test(await val("article")));
+      await hit("[data-act=subset][data-arg=findings]");
+      assert.equal(await p.locator(".reportRow:visible").count(), 1);
+      await hit(".issue button");
+      assert.equal(await p.inputValue("[name=result]"), "Needs review");
+      await act("close");
+      await p.emulateMedia({ media: "print" });
+      assert.equal(await p.locator(".reportRow:visible").count(), 34);
+      await p.emulateMedia({ media: "screen" });
       const download = async (k) => {
         const [d] = await Promise.all([p.waitForEvent("download"), act(k)]);
         return await d.path();
@@ -109,7 +122,9 @@ const { chromium } = require("playwright"),
         "utf8",
       );
       assert(
-        text.includes("Needs review") && !/SECRET_NOTE|HIDDEN_TEXT/.test(text),
+        text.includes("WHOIS Lookup") &&
+          text.includes("Needs review") &&
+          !/SECRET_NOTE|HIDDEN_TEXT/.test(text),
       );
       await p.evaluate(() => (window.print = () => (window.printed = true)));
       await act("print");
